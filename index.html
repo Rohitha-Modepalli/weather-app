@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClimeCast - Weather App</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="main" id="mainPage">
+        <h1>Welcome to ClimeCast</h1>
+        <div class="search">
+            <input type="text" id="mainCityInput" placeholder="Enter city name" spellcheck="false">
+            <button onclick="startSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+    </div>
+
+    <div class="card" id="weatherCard" style="display: none;">
+        <button class="back-button" onclick="goBack()">Back</button>
+        <div class="search">
+            <input type="text" id="cityInput" placeholder="Enter city name" spellcheck="false">
+            <button onclick="checkWeather()"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+        <div class="weather" id="weather" style="display: none;">
+            <i class="weather-icon fas" id="weatherIcon"></i>
+            <h1 class="temp" id="temp"></h1>
+            <h2 class="city" id="city"></h2>
+            <div class="details">
+                <div class="col">
+                    <img src="humidity.png" alt="Humidity Icon">
+                    <div>
+                        <p class="humidity" id="humidity"></p>
+                        <p>Humidity</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <img src="wind.png" alt="Wind Icon">
+                    <div>
+                        <p class="wind" id="wind"></p>
+                        <p>Wind Speed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 5-Day Forecast Section -->
+        <div class="forecast" id="forecast" style="display: none;">
+            <h2>5-Day Forecast</h2>
+            <div class="forecast-container" id="forecastContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = "ea36a4baaa98eacb922eaf15a843bd23";
+
+        function startSearch() {
+            const city = document.getElementById('mainCityInput').value;
+            if (city) {
+                document.getElementById('mainPage').style.display = 'none';
+                document.getElementById('weatherCard').style.display = 'block';
+                document.getElementById('cityInput').value = city;
+                checkWeather();
+            } else {
+                alert("Please enter a city name!");
+            }
+        }
+
+        function goBack() {
+            document.getElementById('mainPage').style.display = 'block';
+            document.getElementById('weatherCard').style.display = 'none';
+            document.getElementById('weather').style.display = 'none';
+            document.getElementById('forecast').style.display = 'none';
+
+            // Clear search input fields
+            document.getElementById('mainCityInput').value = '';
+            document.getElementById('cityInput').value = '';
+        }
+
+        async function checkWeather() {
+            const city = document.getElementById('cityInput').value;
+            const apiUrl = `https://api.openweathermap.org/data/2.5/weather?units=metric&q=${city}&appid=${apiKey}`;
+            const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?units=metric&q=${city}&appid=${apiKey}`;
+            
+            try {
+                const [response, forecastResponse] = await Promise.all([
+                    fetch(apiUrl),
+                    fetch(forecastUrl)
+                ]);
+
+                if (response.ok && forecastResponse.ok) {
+                    const data = await response.json();
+                    const forecastData = await forecastResponse.json();
+                    updateWeather(data);
+                    updateForecast(forecastData);
+                } else {
+                    alert("City not found!");
+                }
+            } catch (error) {
+                console.error('Error fetching weather data:', error);
+            }
+        }
+
+        function updateWeather(data) {
+            document.getElementById('temp').innerText = `${Math.round(data.main.temp)}°C`;
+            document.getElementById('city').innerText = data.name;
+            document.getElementById('humidity').innerText = `${data.main.humidity}%`;
+            document.getElementById('wind').innerText = `${data.wind.speed} km/h`;
+
+            // Update weather icon based on the weather condition
+            const weatherIcon = document.getElementById('weatherIcon');
+            const weatherCondition = data.weather[0].main.toLowerCase();
+            if (weatherCondition.includes('rain')) {
+                weatherIcon.className = 'weather-icon fas fa-cloud-showers-heavy';
+            } else if (weatherCondition.includes('cloud')) {
+                weatherIcon.className = 'weather-icon fas fa-cloud';
+            } else if (weatherCondition.includes('sun') || weatherCondition.includes('clear')) {
+                weatherIcon.className = 'weather-icon fas fa-sun';
+            } else {
+                weatherIcon.className = 'weather-icon fas fa-question';
+            }
+
+            // Show the weather details
+            document.getElementById('weather').style.display = 'block';
+        }
+
+        function updateForecast(forecastData) {
+            const forecastContainer = document.getElementById('forecastContainer');
+            forecastContainer.innerHTML = ''; // Clear previous forecast
+
+            // Iterate through the forecast list and filter for 12:00 PM entries
+            forecastData.list.forEach((forecast) => {
+                if (forecast.dt_txt.includes("12:00:00")) {
+                    const date = new Date(forecast.dt_txt).toLocaleDateString('en-US', { weekday: 'long' });
+                    const temp = `${Math.round(forecast.main.temp)}°C`;
+                    const weatherCondition = forecast.weather[0].main.toLowerCase();
+
+                    // Create forecast card
+                    const forecastCard = document.createElement('div');
+                    forecastCard.className = 'forecast-card';
+
+                    const forecastDate = document.createElement('h3');
+                    forecastDate.innerText = date;
+
+                    const forecastTemp = document.createElement('p');
+                    forecastTemp.innerText = temp;
+
+                    const forecastIcon = document.createElement('i');
+                    forecastIcon.className = 'forecast-icon fas';
+
+                    // Set the appropriate weather icon
+                    if (weatherCondition.includes('rain')) {
+                        forecastIcon.className += ' fa-cloud-showers-heavy';
+                    } else if (weatherCondition.includes('cloud')) {
+                        forecastIcon.className += ' fa-cloud';
+                    } else if (weatherCondition.includes('sun') || weatherCondition.includes('clear')) {
+                        forecastIcon.className += ' fa-sun';
+                    } else {
+                        forecastIcon.className += ' fa-question';
+                    }
+
+                    forecastCard.appendChild(forecastDate);
+                    forecastCard.appendChild(forecastIcon);
+                    forecastCard.appendChild(forecastTemp);
+                    forecastContainer.appendChild(forecastCard);
+                }
+            });
+
+            // Show the forecast section
+            document.getElementById('forecast').style.display = 'block';
+        }
+
+        // Add event listeners to handle Enter key press
+        document.getElementById('mainCityInput').addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                startSearch();
+            }
+        });
+
+        document.getElementById('cityInput').addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                checkWeather();
+            }
+        });
+
+        // Add event listener to handle Escape key press for going back to home page
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                if (document.getElementById('weatherCard').style.display === 'block') {
+                    goBack();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

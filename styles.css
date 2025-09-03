@@ -1,0 +1,176 @@
+* {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    box-sizing: border-box;
+}
+
+body {
+    background: url('weather.png') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center; /* Center horizontally */
+    align-items: center; /* Center vertically */
+    height: 100vh;
+    margin: 0;
+}
+
+.main {
+    text-align: center;
+    color: #fff;
+}
+
+.main h1 {
+    color: #FFDD57; /* Bright yellow color */
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.9); /* Semi-transparent white background */
+    padding: 40px 35px;
+    border-radius: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    max-width: 470px;
+    width: 90%;
+    text-align: center;
+    background: linear-gradient(135deg, #00feba, #5b548a);
+    color: #fff;
+    margin: 100px auto 0;
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    justify-content: center; /* Center the search bar and button */
+    width: 100%;
+    margin-left: 20px; /* Shift the search bar 20px to the left */
+    margin-bottom: 20px; /* Add spacing below the search bar */
+}
+
+.search input {
+    border: 0;
+    outline: 0;
+    background: #ebfffc;
+    color: #555;
+    padding: 10px 25px;
+    height: 60px;
+    border-radius: 30px;
+    flex: 1;
+    margin-right: 16px;
+    font-size: 18px;
+}
+
+.search button {
+    border: 0;
+    outline: 0;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    background-color: #4CAF50;
+    color: white;
+    cursor: pointer;
+}
+
+.search button:hover {
+    background-color: #45a049;
+}
+
+.weather {
+    display: none; /* Hidden initially */
+}
+
+.weather-icon {
+    width: 170px;
+    height: auto;
+    margin-top: 30px;
+}
+
+.weather h1 {
+    font-size: 80px;
+    font-weight: 500;
+}
+
+.weather h2 {
+    font-size: 45px;
+    font-weight: 400;
+    margin-top: -10px;
+}
+
+.details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    margin-top: 50px;
+}
+
+.col {
+    display: flex;
+    align-items: center;
+    text-align: left;
+}
+
+.col img {
+    width: 40px;
+    margin-right: 10px;
+}
+
+.humidity, .wind {
+    font-size: 28px;
+    margin-top: -6px;
+}
+
+.back-button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.back-button:hover {
+    background-color: #45a049;
+}
+
+
+/* Add this to your styles.css */
+
+.forecast {
+    padding: 20px;
+    text-align: center;
+}
+
+.forecast-container {
+    display: flex;
+    overflow-x: auto; /* Allows horizontal scrolling if necessary */
+    padding: 10px;
+    gap: 10px; /* Space between forecast cards */
+}
+
+.forecast-card {
+    flex: 0 0 auto; /* Ensures cards don’t shrink */
+    width: 150px; /* Adjust width as needed */
+    background: black; /* Background color of the card */
+    border-radius: 8px; /* Rounded corners */
+    padding: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Card shadow */
+    text-align: center;
+    font-size: 14px; /* Font size of the text */
+}
+
+.forecast-card i {
+    font-size: 24px; /* Size of the weather icon */
+}
+
+.forecast-card h3 {
+    margin: 0;
+    font-size: 16px; /* Size of the day text */
+}
+
+.forecast-card p {
+    margin: 5px 0 0;
+    font-size: 14px; /* Size of the temperature text */
+}
